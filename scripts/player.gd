@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+@onready var jump_sound: AudioStreamPlayer2D = $AudioStreamPlayer2D
 @onready var game: Node2D = $".."
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @export var arrow_scene: PackedScene = preload("res://scenes/arrow.tscn")
@@ -19,6 +20,7 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 	# Handle jump.
 	if Input.is_action_just_pressed("jump") and is_alive:
+		jump_sound.play()
 		if is_on_floor():
 			velocity.y = JUMP_VELOCITY
 			can_double_jump = true  # Reset on ground
@@ -29,14 +31,6 @@ func _physics_process(delta: float) -> void:
 	# Get the input direction
 	if is_alive:
 		direction = Input.get_axis("move_left", "move_right")
-	flip_sprite(direction, animated_sprite)
-	if is_on_floor():
-		if direction == 0:
-			animated_sprite.play("idle")
-		else:
-			animated_sprite.play("move")
-	else:
-		animated_sprite.play("jump")
 	if direction:
 		velocity.x = direction * SPEED
 	else:
@@ -54,10 +48,6 @@ func _process(delta: float) -> void:
 		facing_right = true
 	if Input.is_action_just_pressed("move_left"):
 		facing_right = false
-	if Input.is_action_just_pressed("fire") and quiver > 0:
-		spaw_arrow()
-		quiver -= 1
-		print("you have ", quiver, " arrows")
 
 func die():
 	if not is_alive:
@@ -68,15 +58,8 @@ func spawn():
 	global_position = game.player_start_position
 	is_alive = true
 	velocity = Vector2.ZERO
-	animated_sprite.play("idle")
 	pass
 	
-func flip_sprite(dir, sprite):
-	if dir > 0:
-		sprite.flip_h = false
-	elif dir < 0:
-		sprite.flip_h = true
-	pass
 
 func spaw_arrow():
 	var arrow = arrow_scene.instantiate()
